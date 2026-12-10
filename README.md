@@ -1,0 +1,35 @@
+# DSA Placement Preparation
+
+A structured collection of Data Structures and Algorithms
+problems implemented in C++ as part of my placement preparation.
+
+## Topics Covered
+
+1. Arrays
+2. Strings
+3. Two Pointers
+4. Sliding Window
+5. Hashing
+6. Binary Search
+7. Stack and Queue
+8. Linked List
+9. Recursion and Backtracking
+10. Trees and Graphs
+11. Dynamic Programming
+12. Greedy Algorithms
+
+## Language
+
+- C++17
+
+## Automation
+
+This repository includes an automated execution and GitHub
+synchronization script.
+
+The script compiles and executes C++ solutions, commits
+changes, and pushes updates to GitHub.
+
+## Author
+
+Prassanna M
