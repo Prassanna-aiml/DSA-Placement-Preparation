@@ -1,0 +1,6 @@
+
+*.o
+*.out
+main
+test
+.DS_Store
