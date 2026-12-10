@@ -305,6 +305,7 @@ printf '| %s | %s | %s | %s | [%s](%s) |\n' \
 
 echo "Main README updated."
 
+
 # ==========================================
 # STEP 7: GIT AUTOMATION
 # ==========================================
@@ -314,24 +315,55 @@ cd "$ROOT" || exit 1
 echo ""
 echo "========== GITHUB SYNC =========="
 
+# Check current branch
+CURRENT_BRANCH=$(git branch --show-current)
+
+if [ "$CURRENT_BRANCH" != "main" ]; then
+    echo "Error: You are not on the main branch."
+    echo "Current branch: $CURRENT_BRANCH"
+    exit 1
+fi
+
+# Stage local changes
 git add -A
 
+# Commit only when changes exist
 if git diff --cached --quiet; then
     echo "No new changes to commit."
 else
-    git commit -m "Solved: $TITLE"
+    echo "Committing local changes..."
 
-    if [ $? -ne 0 ]; then
+    if ! git commit -m "Solved: $TITLE"; then
         echo "Git commit failed."
         exit 1
     fi
 fi
 
-echo "Pushing to GitHub..."
+# Pull latest GitHub changes
+echo ""
+echo "Fetching latest changes from GitHub..."
 
-git push origin main
+if ! git pull --rebase origin main; then
+    echo ""
+    echo "Git synchronization failed."
 
-if [ $? -eq 0 ]; then
+    # Safely stop an incomplete rebase
+    if [ -d "$(git rev-parse --git-path rebase-merge)" ] || \
+       [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
+        git rebase --abort
+        echo "Rebase aborted safely."
+    fi
+
+    echo "Your local commit and files are preserved."
+    echo "Resolve the issue before running the script again."
+    exit 1
+fi
+
+# Push updated branch
+echo ""
+echo "Pushing changes to GitHub..."
+
+if git push origin main; then
     echo ""
     echo "===================================="
     echo "SUCCESSFULLY SYNCED WITH GITHUB!"
@@ -340,6 +372,9 @@ if [ $? -eq 0 ]; then
     echo "Topic: $TOPIC"
     echo "===================================="
 else
-    echo "Git push failed. Local changes are preserved."
+    echo ""
+    echo "Git push failed."
+    echo "Your local commits are preserved."
+    echo "Run git pull --rebase origin main and try again."
     exit 1
 fi
