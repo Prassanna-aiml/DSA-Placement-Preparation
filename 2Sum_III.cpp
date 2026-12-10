@@ -45,7 +45,7 @@ int main() {
 
     cout << boolalpha;
 
-    cout << "Find 4: " << obj.find(4) << endl;
+    cout << "Find 4: " << obj.find(4) << endl; 
     cout << "Find 7: " << obj.find(7) << endl;
     cout << "Find 10: " << obj.find(10) << endl;
 
@@ -55,3 +55,4 @@ int main() {
 
     return 0;
 }
+//Find 4: true Find 7: false Find 10: false Find 6: true
