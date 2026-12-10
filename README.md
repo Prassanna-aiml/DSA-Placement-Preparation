@@ -33,3 +33,4 @@ changes, and pushes updates to GitHub.
 ## Author
 
 Prassanna M
+| 1 | Two Sum | Easy | Hashing | [twosum.cpp](05_Hashing/twosum.cpp) |
