@@ -35,3 +35,4 @@ changes, and pushes updates to GitHub.
 Prassanna M
 | 1 | Two Sum | Easy | Hashing | [twosum.cpp](05_Hashing/twosum.cpp) |
 | 0 | largest_sum_cycle | Hard | Trees_Graphs | [largest_sum_cycle_js.cpp](10_Trees_Graphs/largest_sum_cycle_js.cpp) |
+| 0 | maximum_weighted_node | Hard | Trees_Graphs | [maximum_weight_node_js.cpp](10_Trees_Graphs/maximum_weight_node_js.cpp) |
