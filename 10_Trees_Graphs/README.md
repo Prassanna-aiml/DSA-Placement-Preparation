@@ -9,6 +9,9 @@ This folder contains C++ solutions for 10 Trees Graphs problems as part of my DS
 | 0 | largest sun cycle 2 juspay | Hard | [largest_sum _cycle2.cpp) |
 
 | 0 | nearest meeting cell - juspay | Hard | [nearest_meeting_cell_js.cpp](nearest_meeting_cell_js.cpp) |
+
 | 0 | tree of locking space juspay | Hard | [tree_locking_space.cpp](tree_locking_space.cpp) |
+
 | 0 | nearest meeting cell | Hard | [nearest_meeting_practice.cpp](nearest_meeting_practice.cpp) |
+
 | 0 | maximum weighted node | Hard | [maximum_weight_node_js.cpp](maximum_weight_node_js.cpp) |
