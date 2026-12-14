@@ -39,3 +39,4 @@ Prassanna M
 | 0 | largest sun cycle 2 juspay | Hard | Trees_Graphs | [largest_sum _cycle2.cpp](10_Trees_Graphs/largest_sum _cycle2.cpp) |
 | 0 | nearest meeting cell - juspay | Hard | Trees_Graphs | [nearest_meeting_cell_js.cpp](10_Trees_Graphs/nearest_meeting_cell_js.cpp) |
 | 0 | tree of locking space juspay | Hard | Trees_Graphs | [tree_locking_space.cpp](10_Trees_Graphs/tree_locking_space.cpp) |
+| 0 | nearest meeting cell | Hard | Trees_Graphs | [nearest_meeting_practice.cpp](10_Trees_Graphs/nearest_meeting_practice.cpp) |
