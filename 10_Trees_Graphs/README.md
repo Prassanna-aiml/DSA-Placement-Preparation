@@ -19,3 +19,4 @@ This folder contains C++ solutions for 10 Trees Graphs problems as part of my DS
 | 0 | JS 4 Network technician | Hard | [Network_technician_js.cpp](Network_technician_js.cpp) |
 
 | 0 | irrigation_sprinkler_js | Hard | [irrigation_sprinkler.cpp](irrigation_sprinkler.cpp) |
+| 0 | network technician juspay | Hard | [Network_technician_js.cpp](Network_technician_js.cpp) |

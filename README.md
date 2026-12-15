@@ -43,3 +43,4 @@ Prassanna M
 | 0 | maximum weighted node | Hard | Trees_Graphs | [maximum_weight_node_js.cpp](10_Trees_Graphs/maximum_weight_node_js.cpp) |
 | 0 | JS 4 Network technician | Hard | Trees_Graphs | [Network_technician_js.cpp](10_Trees_Graphs/Network_technician_js.cpp) |
 | 0 | irrigation_sprinkler_js | Hard | Trees_Graphs | [irrigation_sprinkler.cpp](10_Trees_Graphs/irrigation_sprinkler.cpp) |
+| 0 | network technician juspay | Hard | Trees_Graphs | [Network_technician_js.cpp](10_Trees_Graphs/Network_technician_js.cpp) |

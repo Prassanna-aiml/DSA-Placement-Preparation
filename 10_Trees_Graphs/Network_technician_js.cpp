@@ -1,60 +1,103 @@
-
 #include <iostream>
 #include <vector>
-#include <climits>
-#include <algorithm>
+#include <unordered_map>
 using namespace std;
 
-int nearest_meeting_cell(vector<int>& edges, int c1, int c2) {
-    int n = edges.size();
+class Solution {
+public:
+    int safeViewPoints(int N, int M, int k, vector<int>& Arr1, vector<vector<int>>& Arr2) {
 
-    vector<int> dist1(n, -1), dist2(n, -1);
+        vector<vector<int>> adj(N + 1);
 
-    auto complete = [&](int start, vector<int>& dist) {
-        int current = start;
-        int d = 0;
+        // Build adjacency list
+        for (int i = 0; i < k; i++) {
+            int u = Arr2[i][0];
+            int v = Arr2[i][1];
 
-        while (current != -1 && dist[current] == -1) {
-            dist[current] = d;
-            d += 1;
-            current = edges[current];
+            adj[u].push_back(v);
+            adj[v].push_back(u);
         }
-    };
 
-    complete(c1, dist1);
-    complete(c2, dist2);
+        // {node, parent, consecutive dangerous count}
+        vector<array<int, 3>> st;
+        st.reserve(N);
 
-    int ans = -1;
-    int minDist = INT_MAX;
+        st.push_back({1, 0, Arr1[0]});
 
-    for (int i = 0; i < n; i++) {
-        if (dist1[i] != -1 && dist2[i] != -1) {
-            int cur = max(dist1[i], dist2[i]);
+        int ans = 0;
 
-            if (cur < minDist) {
-                minDist = cur;
-                ans = i;
+        while (!st.empty()) {
+
+            auto [node, parent, count] = st.back();
+            st.pop_back();
+
+            // Reject invalid paths
+            if (count > M)
+                continue;
+
+            // Check whether current node is a leaf
+            bool leaf = true;
+
+            for (int next : adj[node]) {
+                if (next != parent) {
+                    leaf = false;
+                    break;
+                }
+            }
+
+            if (leaf) {
+                ans++;
+                continue;
+            }
+
+            // Explore children
+            for (int next : adj[node]) {
+
+                if (next == parent)
+                    continue;
+
+                int newCount = (Arr1[next - 1] == 1)
+                               ? count + 1
+                               : 0;
+
+                // Push only valid paths
+                if (newCount <= M) {
+                    st.push_back({next, node, newCount});
+                }
             }
         }
-    }
 
-    return ans;
-}
+        return ans;
+    }
+};
 
 int main() {
-    int n;
-    cin >> n;
 
-    vector<int> edges(n);
+    int N, M, k;
 
-    for (int i = 0; i < n; i++) {
-        cin >> edges[i];
+    cin >> N;
+    cin >> M;
+    cin >> k;
+
+    vector<int> Arr1(N);
+
+    // Read node values
+    for (int i = 0; i < N; i++) {
+        cin >> Arr1[i];
     }
 
-    int c1, c2;
-    cin >> c1 >> c2;
+    vector<vector<int>> Arr2(k, vector<int>(2));
 
-    cout << nearest_meeting_cell(edges, c1, c2);
+    // Read tree edges
+    for (int i = 0; i < k; i++) {
+        cin >> Arr2[i][0] >> Arr2[i][1];
+    }
+
+    Solution obj;
+
+    int result = obj.safeViewPoints(N, M, k, Arr1, Arr2);
+
+    cout << result << endl;
 
     return 0;
 }
