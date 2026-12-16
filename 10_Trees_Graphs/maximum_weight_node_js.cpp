@@ -27,3 +27,4 @@ int main(){
     cout<<maximumweight(n,edges);
     return 0;
 }
+//1 2 3 4 6 3 - input  output = 3

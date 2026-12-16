@@ -1,11 +1,16 @@
 
 #!/bin/bash
 
-# ==========================================
-# DSA AUTOMATION - COMPILE, ORGANIZE & SYNC
-# ==========================================
+# ==================================================
+# DSA AUTOMATION
+# COMPILE + EXECUTE + ORGANIZE + NOTES + GITHUB SYNC
+# ==================================================
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+
+# ==================================================
+# STEP 0: VALIDATE SOURCE FILE
+# ==================================================
 
 if [ -z "$1" ]; then
     echo "Usage: ./run-and-sync.sh <cpp-file>"
@@ -32,21 +37,69 @@ if [[ "$SOURCE" != *.cpp ]]; then
     exit 1
 fi
 
+# ==================================================
+# STEP 1: GIT SAFETY CHECKS
+# ==================================================
+
+cd "$ROOT" || exit 1
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "Error: DSA folder is not a Git repository."
+    exit 1
+fi
+
+CURRENT_BRANCH=$(git branch --show-current)
+
+if [ "$CURRENT_BRANCH" != "main" ]; then
+    echo "Error: Switch to main branch first."
+    exit 1
+fi
+
+if ! git remote get-url origin >/dev/null 2>&1; then
+    echo "Error: GitHub origin remote not configured."
+    exit 1
+fi
+
+if ! git diff --quiet; then
+    echo "Error: You have uncommitted changes in tracked files."
+    echo "Commit or safely preserve them before continuing."
+    exit 1
+fi
+
+if ! git diff --cached --quiet; then
+    echo "Error: You have staged changes."
+    echo "Commit or unstage them before continuing."
+    exit 1
+fi
+
+# Pull latest remote changes before creating new files.
+
+echo ""
+echo "Fetching latest GitHub changes..."
+
+if ! git pull --rebase origin main; then
+    echo "Git pull failed. Resolve the issue first."
+    exit 1
+fi
+
+# Check that source still exists after synchronization.
+
+if [ ! -f "$SOURCE" ]; then
+    echo "Error: Source file no longer exists."
+    exit 1
+fi
+
+# ==================================================
+# STEP 2: COMPILE
+# ==================================================
+
 TEMP_BINARY="/tmp/dsa_program_$$"
-TEMP_FILE=""
 
 cleanup() {
     rm -f "$TEMP_BINARY"
-    if [ -n "$TEMP_FILE" ]; then
-        rm -f "$TEMP_FILE"
-    fi
 }
 
 trap cleanup EXIT
-
-# ==========================================
-# STEP 1: COMPILE
-# ==========================================
 
 echo ""
 echo "========== DSA AUTOMATION =========="
@@ -57,27 +110,34 @@ if ! clang++ -std=c++17 "$SOURCE" -o "$TEMP_BINARY"; then
     exit 1
 fi
 
-# ==========================================
-# STEP 2: EXECUTE
-# ==========================================
+echo "Compilation successful!"
+
+# ==================================================
+# STEP 3: EXECUTE
+# ==================================================
 
 echo ""
-echo "Running program..."
-echo "------------------------------------"
+echo "========== PROGRAM EXECUTION =========="
+echo "Enter your test input below."
+echo "----------------------------------------"
 
 "$TEMP_BINARY"
 RUN_STATUS=$?
 
-echo "------------------------------------"
+echo ""
+echo "----------------------------------------"
 
 if [ "$RUN_STATUS" -ne 0 ]; then
     echo "Program exited with an error."
+    echo "No files have been organized."
     exit 1
 fi
 
-# ==========================================
-# STEP 3: GET PROBLEM DETAILS
-# ==========================================
+echo "Program executed successfully!"
+
+# ==================================================
+# STEP 4: GET PROBLEM DETAILS
+# ==================================================
 
 echo ""
 echo "========== PROBLEM DETAILS =========="
@@ -150,231 +210,269 @@ case "$TOPIC_CHOICE" in
         ;;
 esac
 
-# ==========================================
-# STEP 4: CREATE TOPIC FOLDERS & ORGANIZE
-# ==========================================
-
-for DIR in \
-    01_Arrays \
-    02_Strings \
-    03_Two_Pointers \
-    04_Sliding_Window \
-    05_Hashing \
-    06_Binary_Search \
-    07_Stack_Queue \
-    08_Linked_List \
-    09_Recursion_Backtracking \
-    10_Trees_Graphs \
-    11_Dynamic_Programming \
-    12_Greedy
-do
-    mkdir -p "$ROOT/$DIR"
-
-    if [ ! -f "$ROOT/$DIR/README.md" ]; then
-        {
-            echo "# ${DIR#*_}"
-            echo ""
-            echo "## Solved Problems"
-            echo ""
-            echo "| LeetCode | Problem | Difficulty | Solution |"
-            echo "|---|---|---|---|"
-        } > "$ROOT/$DIR/README.md"
-    fi
-done
-
+TOPIC_LABEL="${TOPIC#*_}"
 DEST_DIR="$ROOT/$TOPIC"
-FILENAME=$(basename "$SOURCE")
-DEST_FILE="$DEST_DIR/$FILENAME"
 
-if [ "$SOURCE" != "$DEST_FILE" ]; then
-
-    if [ -e "$DEST_FILE" ]; then
-        echo "Error: Destination file already exists."
-        echo "No files were overwritten."
-        exit 1
-    fi
-
-    mv "$SOURCE" "$DEST_FILE"
-
-    if [ $? -ne 0 ]; then
-        echo "File movement failed."
-        exit 1
-    fi
+if [ ! -d "$DEST_DIR" ]; then
+    echo "Error: Topic folder does not exist."
+    exit 1
 fi
 
-echo ""
-echo "File organized: $TOPIC/$FILENAME"
+# ==================================================
+# STEP 5: GENERATE PROBLEM FOLDER NAME
+# ==================================================
 
-# ==========================================
-# STEP 5: UPDATE TOPIC README
-# ==========================================
+SLUG=$(printf '%s' "$TITLE" |
+    tr '[:upper:]' '[:lower:]' |
+    sed -E 's/[^a-z0-9]+/_/g; s/^_+//; s/_+$//')
+
+if [ -z "$SLUG" ]; then
+    echo "Invalid problem title."
+    exit 1
+fi
+
+if [ "$PROBLEM_NO" -eq 0 ]; then
+    PROBLEM_FOLDER="$SLUG"
+else
+    PROBLEM_FOLDER="${PROBLEM_NO}_${SLUG}"
+fi
+
+PROBLEM_DIR="$DEST_DIR/$PROBLEM_FOLDER"
+
+CODE_FILENAME=$(basename "$SOURCE")
+DEST_FILE="$PROBLEM_DIR/$CODE_FILENAME"
+NOTES_FILE="$PROBLEM_DIR/NOTES.md"
 
 TOPIC_README="$DEST_DIR/README.md"
+MAIN_README="$ROOT/README.md"
 
-TEMP_FILE=$(mktemp)
+# ==================================================
+# STEP 6: DUPLICATE PROTECTION
+# ==================================================
 
-awk -F'|' -v number="$PROBLEM_NO" -v title="$TITLE" '
-{
-    id=$2
-    name=$3
+echo ""
+echo "Checking for existing problems..."
 
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", id)
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", name)
+if [ -e "$PROBLEM_DIR" ]; then
+    echo "Error: Problem folder already exists."
+    echo "Existing solutions will not be overwritten."
+    exit 1
+fi
 
-    if (number != 0 && id == number)
-        next
+if [ -e "$DEST_FILE" ] || [ -e "$NOTES_FILE" ]; then
+    echo "Error: Destination files already exist."
+    exit 1
+fi
 
-    if (number == 0 && name == title)
-        next
+# Check existing topic README entries.
 
-    print
-}' "$TOPIC_README" > "$TEMP_FILE"
+check_duplicate() {
+    local FILE="$1"
 
-mv "$TEMP_FILE" "$TOPIC_README"
-TEMP_FILE=""
+    [ -f "$FILE" ] || return 0
 
-printf '| %s | %s | %s | [%s](%s) |\n' \
-    "$PROBLEM_NO" "$TITLE" "$DIFFICULTY" \
-    "$FILENAME" "$FILENAME" >> "$TOPIC_README"
+    awk -F'|' -v n="$PROBLEM_NO" -v t="$TITLE" '
+    {
+        id=$2
+        name=$3
+
+        gsub(/^[[:space:]]+|[[:space:]]+$/, "", id)
+        gsub(/^[[:space:]]+|[[:space:]]+$/, "", name)
+
+        if ((n != 0 && id == n) || name == t)
+            found=1
+    }
+    END {
+        exit !found
+    }
+    ' "$FILE"
+}
+
+if check_duplicate "$TOPIC_README"; then
+    echo "Error: Problem already exists in topic README."
+    exit 1
+fi
+
+if check_duplicate "$MAIN_README"; then
+    echo "Error: Problem already exists in main README."
+    exit 1
+fi
+
+# ==================================================
+# STEP 7: CREATE PROBLEM FOLDER AND MOVE CODE
+# ==================================================
+
+echo ""
+echo "Creating problem folder..."
+
+mkdir -p "$PROBLEM_DIR" || exit 1
+
+if ! mv "$SOURCE" "$DEST_FILE"; then
+    echo "File movement failed."
+    rmdir "$PROBLEM_DIR" 2>/dev/null
+    exit 1
+fi
+
+echo "Code file moved successfully."
+
+# ==================================================
+# STEP 8: CREATE NOTES.MD
+# ==================================================
+
+cat > "$NOTES_FILE" << EOF
+# $TITLE
+
+## Problem Details
+
+- LeetCode Number: $PROBLEM_NO
+- Difficulty: $DIFFICULTY
+- Topic: $TOPIC_LABEL
+- Language: C++17
+
+## Problem Statement
+
+Write the problem statement here.
+
+## Approach
+
+Explain your approach here.
+
+## Algorithm
+
+1.
+2.
+3.
+
+## Time Complexity
+
+O(...)
+
+## Space Complexity
+
+O(...)
+
+## Important Concepts
+
+-
+
+## Edge Cases
+
+-
+
+## Additional Notes
+
+Write your observations, mistakes and optimizations here.
+
+EOF
+
+echo "NOTES.md created successfully."
+
+# ==================================================
+# STEP 9: UPDATE TOPIC README
+# ==================================================
+
+if [ ! -f "$TOPIC_README" ]; then
+    {
+        echo "# $TOPIC_LABEL"
+        echo ""
+        echo "## Solved Problems"
+        echo ""
+        echo "| LeetCode | Problem | Difficulty | Solution |"
+        echo "|---|---|---|---|"
+    } > "$TOPIC_README"
+fi
+
+printf '| %s | %s | %s | [%s](%s/%s) |\n' \
+    "$PROBLEM_NO" \
+    "$TITLE" \
+    "$DIFFICULTY" \
+    "$CODE_FILENAME" \
+    "$PROBLEM_FOLDER" \
+    "$CODE_FILENAME" \
+    >> "$TOPIC_README"
 
 echo "Topic README updated."
 
-# ==========================================
-# STEP 6: UPDATE MAIN README
-# ==========================================
-
-MAIN_README="$ROOT/README.md"
+# ==================================================
+# STEP 10: UPDATE MAIN README
+# ==================================================
 
 if [ ! -f "$MAIN_README" ]; then
-    cat > "$MAIN_README" << 'EOF'
-# DSA Placement Preparation
-
-My C++17 Data Structures and Algorithms placement preparation.
-
-## Topics Covered
-
-- Arrays
-- Strings
-- Two Pointers
-- Sliding Window
-- Hashing
-- Binary Search
-- Stack and Queue
-- Linked List
-- Recursion and Backtracking
-- Trees and Graphs
-- Dynamic Programming
-- Greedy
-
-## Problem Index
-
-| LeetCode | Problem | Difficulty | Topic | Solution |
-|---|---|---|---|---|
-EOF
+    echo "Error: Main README does not exist."
+    exit 1
 fi
 
-TEMP_FILE=$(mktemp)
-
-awk -F'|' -v number="$PROBLEM_NO" \
-    -v title="$TITLE" -v topic="${TOPIC#*_}" '
-{
-    id=$2
-    name=$3
-    category=$5
-
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", id)
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", name)
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", category)
-
-    if (category == topic && number != 0 && id == number)
-        next
-
-    if (category == topic && number == 0 && name == title)
-        next
-
-    print
-}' "$MAIN_README" > "$TEMP_FILE"
-
-mv "$TEMP_FILE" "$MAIN_README"
-TEMP_FILE=""
-
-printf '| %s | %s | %s | %s | [%s](%s) |\n' \
-    "$PROBLEM_NO" "$TITLE" "$DIFFICULTY" \
-    "${TOPIC#*_}" "$FILENAME" \
-    "$TOPIC/$FILENAME" >> "$MAIN_README"
+printf '| %s | %s | %s | %s | [%s](%s/%s/%s) |\n' \
+    "$PROBLEM_NO" \
+    "$TITLE" \
+    "$DIFFICULTY" \
+    "$TOPIC_LABEL" \
+    "$CODE_FILENAME" \
+    "$TOPIC" \
+    "$PROBLEM_FOLDER" \
+    "$CODE_FILENAME" \
+    >> "$MAIN_README"
 
 echo "Main README updated."
 
-
-# ==========================================
-# STEP 7: GIT AUTOMATION
-# ==========================================
-
-cd "$ROOT" || exit 1
+# ==================================================
+# STEP 11: GITHUB AUTOMATION
+# ==================================================
 
 echo ""
 echo "========== GITHUB SYNC =========="
 
-# Check current branch
-CURRENT_BRANCH=$(git branch --show-current)
+# Stage only the new problem folder and its index changes.
 
-if [ "$CURRENT_BRANCH" != "main" ]; then
-    echo "Error: You are not on the main branch."
-    echo "Current branch: $CURRENT_BRANCH"
+if ! git add -- \
+    "$TOPIC/$PROBLEM_FOLDER" \
+    "$TOPIC/README.md" \
+    "README.md"; then
+
+    echo "Git staging failed."
     exit 1
 fi
 
-# Stage local changes
-git add -A
-
-# Commit only when changes exist
 if git diff --cached --quiet; then
     echo "No new changes to commit."
 else
-    echo "Committing local changes..."
+    echo "Committing new problem..."
 
-    if ! git commit -m "Solved: $TITLE"; then
+    if ! git commit -m "Add: $TITLE"; then
         echo "Git commit failed."
         exit 1
     fi
 fi
 
-# Pull latest GitHub changes
-echo ""
-echo "Fetching latest changes from GitHub..."
+# ==================================================
+# STEP 12: PUSH TO GITHUB
+# ==================================================
 
-if ! git pull --rebase origin main; then
-    echo ""
-    echo "Git synchronization failed."
-
-    # Safely stop an incomplete rebase
-    if [ -d "$(git rev-parse --git-path rebase-merge)" ] || \
-       [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
-        git rebase --abort
-        echo "Rebase aborted safely."
-    fi
-
-    echo "Your local commit and files are preserved."
-    echo "Resolve the issue before running the script again."
-    exit 1
-fi
-
-# Push updated branch
 echo ""
 echo "Pushing changes to GitHub..."
 
 if git push origin main; then
+
     echo ""
-    echo "===================================="
-    echo "SUCCESSFULLY SYNCED WITH GITHUB!"
+    echo "=========================================="
+    echo "       SUCCESSFULLY SYNCED!"
+    echo "=========================================="
+
     echo "Problem: $TITLE"
     echo "Difficulty: $DIFFICULTY"
-    echo "Topic: $TOPIC"
-    echo "===================================="
+    echo "Topic: $TOPIC_LABEL"
+    echo "Folder: $PROBLEM_FOLDER"
+    echo "Code: $CODE_FILENAME"
+    echo "Notes: NOTES.md"
+
+    echo "=========================================="
+
 else
+
     echo ""
     echo "Git push failed."
-    echo "Your local commits are preserved."
-    echo "Run git pull --rebase origin main and try again."
+    echo "Your local commit and files are preserved."
+    echo "Resolve the Git issue and push again."
+
     exit 1
 fi

@@ -1,7 +1,7 @@
 
 #include <iostream>
 #include <vector>
-#include <unordered_map>
+#include <algorithm>
 using namespace std;
 
 long long largestSumCycle(int N, vector<int>& edges) {
@@ -16,24 +16,25 @@ long long largestSumCycle(int N, vector<int>& edges) {
 
         int node = i;
 
-        // Traverse the current path
         while (node != -1 && visited[node] == -1) {
             visited[node] = i;
             node = edges[node];
         }
 
-        // Check whether a cycle exists in current traversal
         if (node != -1 && visited[node] == i) {
 
             long long sum = 0;
             int curr = node;
 
-            // Calculate sum of cycle node indices
-            do {
+            // Calculate cycle sum
+            while (true) {
+
                 sum += curr;
                 curr = edges[curr];
 
-            } while (curr != node);
+                if (curr == node)
+                    break;
+            }
 
             ans = max(ans, sum);
         }
