@@ -45,3 +45,4 @@ Prassanna M
 | 0 | irrigation_sprinkler_js | Hard | Trees_Graphs | [irrigation_sprinkler.cpp](10_Trees_Graphs/irrigation_sprinkler.cpp) |
 | 0 | network technician juspay | Hard | Trees_Graphs | [Network_technician_js.cpp](10_Trees_Graphs/Network_technician_js.cpp) |
 | 0 | maximum weighted node juspay | Hard | Trees_Graphs | [maximum_weight_node_js.cpp](10_Trees_Graphs/maximum_weighted_node_juspay/maximum_weight_node_js.cpp) |
+| 15 | 3 Sum | Medium | Two_Pointers | [3sum.cpp](03_Two_Pointers/15_3_sum/3sum.cpp) |
