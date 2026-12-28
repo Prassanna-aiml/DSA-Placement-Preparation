@@ -53,20 +53,24 @@ Prassanna M
 ## Array
 | Problem Name | Difficulty |
 | ------- | ------- |
+| [0209-minimum-size-subarray-sum](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0209-minimum-size-subarray-sum/) | Medium |
 | [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
 | [0904-fruit-into-baskets](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0904-fruit-into-baskets/) | Medium |
 ## Binary Search
 | Problem Name | Difficulty |
 | ------- | ------- |
+| [0209-minimum-size-subarray-sum](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0209-minimum-size-subarray-sum/) | Medium |
 | [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
 ## Sliding Window
 | Problem Name | Difficulty |
 | ------- | ------- |
+| [0209-minimum-size-subarray-sum](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0209-minimum-size-subarray-sum/) | Medium |
 | [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
 | [0904-fruit-into-baskets](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0904-fruit-into-baskets/) | Medium |
 ## Prefix Sum
 | Problem Name | Difficulty |
 | ------- | ------- |
+| [0209-minimum-size-subarray-sum](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0209-minimum-size-subarray-sum/) | Medium |
 | [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
 ## Hash Table
 | Problem Name | Difficulty |
