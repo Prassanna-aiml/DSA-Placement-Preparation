@@ -47,3 +47,23 @@ Prassanna M
 | 0 | maximum weighted node juspay | Hard | Trees_Graphs | [maximum_weight_node_js.cpp](10_Trees_Graphs/maximum_weighted_node_juspay/maximum_weight_node_js.cpp) |
 | 15 | 3 Sum | Medium | Two_Pointers | [3sum.cpp](03_Two_Pointers/15_3_sum/3sum.cpp) |
 | 75 | sort colors | Medium | Two_Pointers | [sort colors.cpp](03_Two_Pointers/75_sort_colors/sort colors.cpp) |
+
+<!---LeetCode Topics Start-->
+# LeetCode Topics
+## Array
+| Problem Name | Difficulty |
+| ------- | ------- |
+| [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
+## Binary Search
+| Problem Name | Difficulty |
+| ------- | ------- |
+| [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
+## Sliding Window
+| Problem Name | Difficulty |
+| ------- | ------- |
+| [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
+## Prefix Sum
+| Problem Name | Difficulty |
+| ------- | ------- |
+| [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
+<!---LeetCode Topics End-->
