@@ -54,6 +54,7 @@ Prassanna M
 | Problem Name | Difficulty |
 | ------- | ------- |
 | [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
+| [0904-fruit-into-baskets](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0904-fruit-into-baskets/) | Medium |
 ## Binary Search
 | Problem Name | Difficulty |
 | ------- | ------- |
@@ -62,8 +63,13 @@ Prassanna M
 | Problem Name | Difficulty |
 | ------- | ------- |
 | [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
+| [0904-fruit-into-baskets](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0904-fruit-into-baskets/) | Medium |
 ## Prefix Sum
 | Problem Name | Difficulty |
 | ------- | ------- |
 | [0713-subarray-product-less-than-k](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0713-subarray-product-less-than-k/) | Medium |
+## Hash Table
+| Problem Name | Difficulty |
+| ------- | ------- |
+| [0904-fruit-into-baskets](https://github.com/Prassanna-aiml/DSA-Placement-Preparation/tree/main/0904-fruit-into-baskets/) | Medium |
 <!---LeetCode Topics End-->
